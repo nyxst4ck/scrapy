@@ -153,7 +153,10 @@ class LocalCache(OrderedDict[_KT, _VT]):
 
     def __setitem__(self, key: _KT, value: _VT) -> None:
         if self.limit:
-            while len(self) >= self.limit:
+            # Updating an existing key does not grow the cache, so in that case
+            # room only needs to be made if the cache is already over the limit.
+            max_len = self.limit if key in self else self.limit - 1
+            while len(self) > max_len:
                 self.popitem(last=False)
         super().__setitem__(key, value)
 

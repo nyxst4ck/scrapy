@@ -299,6 +299,17 @@ class TestLocalCache:
         assert cache["b"] == 2
         assert cache["c"] == 3
 
+    def test_cache_update_existing_key(self):
+        cache = LocalCache(limit=2)
+        cache["a"] = 1
+        cache["b"] = 2
+        cache["b"] = 3
+        # Updating an existing key must not evict any other item.
+        assert len(cache) == 2
+        assert "a" in cache
+        assert cache["a"] == 1
+        assert cache["b"] == 3
+
     def test_cache_without_limit(self):
         maximum = 10**4
         cache = LocalCache()
